@@ -1,0 +1,35 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+.pyright/
+*.egg-info/
+dist/
+build/
+
+# Node (UI phase)
+node_modules/
+
+# Secrets / local
+.env
+.env.*
+!.env.example
+.claude/settings.local.json
+
+# Minits runtime data: never commit audio, transcripts or databases
+data/
+*.db
+*.sqlite
+*.sqlite3
+*.wav
+*.flac
+*.opus
+*.mp3
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
