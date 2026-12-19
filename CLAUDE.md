@@ -1,3 +1,7 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
 # Minits
 
 Private, local-first meeting memory app. Captures system audio + mic (no bot), transcribes locally, extracts decisions/commitments/facts with citations, and answers questions across meetings with sources. Full product spec: `context/prd.md`.
@@ -23,6 +27,7 @@ Private, local-first meeting memory app. Captures system audio + mic (no bot), t
 - Python 3.12, managed by `uv`. Package: `src/minits/`. Tests: `tests/` (pytest). Lint/format: ruff. Types: pyright.
 - Storage: one encrypted SQLite file (text + vector indexes). No cloud, no account.
 - UI: not started. Decide in the UI phase (see `context/design.md`).
+- Current state: scaffold only. `src/minits/` holds just a CLI stub (`cli.py`). The module layout in `context/architecture.md` section 2 is planned, not built; create modules only when their milestone starts. Project is at M0 (spikes).
 - Dev OS: Windows 11 (first target). Shell: PowerShell/Git Bash.
 
 ## Commands
@@ -30,6 +35,7 @@ Private, local-first meeting memory app. Captures system audio + mic (no bot), t
 ```
 uv sync                      install deps
 uv run pytest                tests
+uv run pytest tests/test_cli.py::test_version_command_prints_version   single test
 uv run ruff check . --fix    lint
 uv run ruff format .         format
 uv run pyright               type check

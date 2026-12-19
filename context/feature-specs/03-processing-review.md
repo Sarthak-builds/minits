@@ -6,7 +6,7 @@ Depends on: 02. Status: draft.
 Turn a labelled transcript into summary, topics, decisions, commitments, facts and open questions, each cited, behind a review gate.
 
 ## Requirements
-- Model step output is a typed schema; every item cites segment ids. No citation, item dropped.
+- Model step output is a typed schema; every item cites its source (segment ids or a calendar event). No citation, item dropped.
 - Replaceable model adapter (local default, cloud opt-in showing exact text to be sent).
 - Check step in plain code: citations valid, dates like "next Friday" resolved against meeting date, names fuzzy-matched to people, duplicates merged.
 - Long meetings chunked; results merged by code.

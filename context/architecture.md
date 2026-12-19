@@ -11,7 +11,7 @@ Status: initial sketch from PRD sections 7-9. Items marked [verify] are unconfir
 | Speakers | Mic channel = "you"; system channel clustered | Diarization toolkit [verify licence, gated downloads] |
 | Processing | Summary, topics, decisions, commitments, facts, open questions | Replaceable LLM (local default, cloud opt-in) |
 | Check | Citations, date resolution, name match, dedupe, contradictions | Plain Python, deterministic |
-| Memory | Episodes, entities, facts, commitments, decisions, provenance, corrections | Encrypted SQLite + text index + vector index [verify extension] |
+| Memory | Meetings, entities, facts, commitments, decisions, provenance, corrections | Encrypted SQLite + text index + vector index [verify extension] |
 | Query | Intent routing, fixed queries, templated answers | Rules + embeddings; optional LLM over cited items only |
 | Interface | CLI first; UI later; optional MCP server | UI stack decided in UI phase |
 
@@ -35,7 +35,7 @@ Dependency direction: interface -> query/pipeline -> memory/check/process -> ada
 
 ## 3. Data model (memory store)
 
-Layers: observations, entities, episodes, facts, commitments, decisions, profile/rules, provenance, corrections. Full table in `prd.md` 8.6.
+Layers: observations, entities, meetings, facts, commitments, decisions, profile/rules, provenance, corrections. Full table in `prd.md` 8.6.
 
 - Facts: subject, predicate, value, valid_from, valid_to, source segments. A contradicting statement closes the old fact and links the new one.
 - Predicate list (config): single-valued (deadline, owner, budget) vs multi-valued (attendees, topics).
@@ -50,7 +50,7 @@ Layers: observations, entities, episodes, facts, commitments, decisions, profile
 4. Check (code).
 5. Pause for review if anything is below the confidence gate.
 6. Write to memory with provenance.
-7. Nightly: dedupe, mark overdue, close superseded facts, queue doubtful items.
+7. Nightly: dedupe, close superseded facts, queue doubtful items.
 
 Each step is a recorded process run; steps are idempotent and skipped when input hash is unchanged. Steps 3-6 become a LangGraph graph with checkpoints in M8; queries stay plain code.
 

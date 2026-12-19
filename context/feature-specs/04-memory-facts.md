@@ -6,9 +6,9 @@ Depends on: 03. Status: draft.
 Persist reviewed items in one encrypted SQLite store with provenance, fact history, and corrections that survive reprocessing.
 
 ## Requirements
-- Tables for observations, entities, episodes, facts, commitments, decisions, profile/rules, provenance, corrections (PRD 8.6).
+- Tables for observations, entities, meetings, facts, commitments, decisions, profile/rules, provenance, corrections (PRD 8.6).
 - Facts: valid_from / valid_to. A contradicting statement for a single-valued predicate closes the old fact and links to the new one. Predicate list is config.
-- Commitments: status open / done / dropped / overdue with change history. Nightly job marks overdue.
+- Commitments: status open / done / dropped with change history. Overdue is derived at query time (open and due date past), not stored.
 - Every row links to source segments and process run + version.
 - Corrections append-only, replayed after reprocessing; dependent items update.
 - Text index and vector index over transcript segments.

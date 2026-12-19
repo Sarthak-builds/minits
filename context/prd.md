@@ -77,7 +77,7 @@ Flow: **Capture → Transcribe → Identify speakers → Process meeting → Rev
 | Transcription | Speech to text with timestamps | Local speech model |
 | Speaker identity | Label who spoke | Channel split plus speaker clustering |
 | Meeting processing | Summary, decisions, commitments, facts | Local or optional LLM, with checks |
-| Memory builder | Episodes, people, facts, commitments, history | Your code (deterministic) |
+| Memory builder | Meetings, people, facts, commitments, history | Your code (deterministic) |
 | Query | Answer questions with sources | Rules, embeddings, fixed queries; optional LLM |
 | Interface | Desktop window or local web page; optional MCP server | UI code |
 
@@ -115,7 +115,7 @@ Produces, from the transcript only:
 6. **Open questions.**
 
 Rules:
-- Every item cites transcript segments. An item without a citation is dropped.
+- Every item cites its source: transcript segments or a calendar event. An item without a citation is dropped. User edits are Corrections, not citations.
 - Dates like "next Friday" are resolved by code against the meeting date, not by the model.
 - Names are matched to the people list by code, with fuzzy matching.
 - Items below the confidence gate go to the review list. High-confidence items are saved but still editable.
@@ -134,9 +134,9 @@ One encrypted SQLite file with search indexes for text and vectors (same stack a
 |---|---|
 | Observations | Audio chunks, transcript segments (with timestamps, channel, confidence) |
 | Entities | People, organisations, projects, topics |
-| Episodes | Meetings (time, participants, calendar link, topic list) |
+| Meetings | Sessions (time, participants, calendar link, topic list) |
 | Facts | Statements with subject, predicate, value, valid-from, valid-to, source segments |
-| Commitments | Owner, counterparty, task, due date, status (open, done, dropped, overdue), history of changes |
+| Commitments | Owner, counterparty, task, due date, status (open, done, dropped; overdue is derived: open and past due), history of changes |
 | Decisions | Decision text, date, participants, status (active, superseded) |
 | Profile and rules | Your preferences (for example "never store meetings with title containing 'HR'"), contact notes |
 | Provenance | For every item above: which segments and which process version made it |
@@ -153,9 +153,9 @@ Same approach as the gallery app: rules and embeddings for understanding, fixed 
 | Decision lookup | "What did we decide about pricing?" | Decisions by topic, newest active first |
 | Current value | "What's the current launch date?" | Facts, as of today, with history on request |
 | History | "How did the deadline change?" | Facts and their closed versions |
-| Meeting recall | "What did Priya and I talk about last Tuesday?" | Episodes by person and date |
+| Meeting recall | "What did Priya and I talk about last Tuesday?" | Meetings by person and date |
 | Quote | "When did someone mention the vendor?" | Text and vector search over transcript, with timestamps |
-| Summary of a period | "What happened this week?" | Episode summaries (marked model-written) |
+| Summary of a period | "What happened this week?" | Meeting summaries (marked model-written) |
 
 Answers always include the source meeting, time, speaker and a play button. Questions that need open-ended synthesis can go to the optional LLM, using only retrieved, cited items as input.
 
@@ -184,7 +184,7 @@ Steps run in order, each recorded as a process run so it can be explained, rolle
 4. **Check step** (code): every item has citations, dates are resolved, names are matched, duplicates are merged, contradictions are handled by the predicate list.
 5. **Pause for review** (human in the loop) when anything is below the gate.
 6. Write to memory with provenance.
-7. Nightly job: merge duplicates, mark overdue commitments, close facts that were superseded, queue doubtful items for review.
+7. Nightly job: merge duplicates, close facts that were superseded, queue doubtful items for review.
 
 **Where LangGraph fits:** this pipeline is a good use. It is a multi-step flow with state, a retry loop for the model step, a **pause for human approval**, and resumable runs after a crash. Build steps 3 to 6 as a graph with a saved checkpoint at each step. Queries stay plain code, as in the gallery app. LangChain's retrievers are not needed.
 
@@ -282,7 +282,7 @@ The headline claim to test: on "current value", "open commitments" and "history"
 | Piece | Reused from |
 |---|---|
 | Encrypted SQLite file with text and vector search | Gallery memory spec |
-| Episodes, entities, facts with start and end dates, provenance, corrections, cascade deletion | Gallery memory spec |
+| Meetings, entities, facts with start and end dates, provenance, corrections, cascade deletion | Gallery memory spec |
 | Query pipeline with rules, embeddings and fixed queries | Gallery memory spec |
 | Memory linter idea (checks before saving) | Earlier project list (#2) |
 | LangGraph approval-pause pipeline | Customer-support memory project idea |
